@@ -35,3 +35,13 @@ npm install
 npm run dev
 ```
 Schema: `supabase/migrations/`.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm run dev
+```
+
+Apply `supabase/migrations/0001…0005` to your Supabase project, and enable Anonymous + GitHub sign-in.
