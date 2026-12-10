@@ -1,4 +1,5 @@
 "use client";
+import { announceMatch } from "./LiveTail";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sb, useApp } from "./App";
 import { t, tagLabel, TAGS, type Lang } from "@/lib/i18n";
@@ -64,7 +65,10 @@ export function Swipe({ initial }: { initial: Profile[] }) {
       const ms = (data ?? []) as Match[];
       setMatches(ms);
       const hit = ms.find((m) => m.id === target.id);
-      if (hit) setPopup(hit);
+      if (hit) {
+        setPopup(hit);
+        announceMatch();
+      }
       else {
         setSentTo(target.name);
         setTimeout(() => setSentTo(null), 3500);
@@ -196,7 +200,8 @@ export function Swipe({ initial }: { initial: Profile[] }) {
 
 function Wa({ lang, m, big }: { lang: Lang; m: Match; big?: boolean }) {
   if (!m.whatsapp) return <span className="text-xs opacity-70">{t(lang, "no_wa")}</span>;
-  const num = m.whatsapp.replace(/[^0-9]/g, "");
+  let num = m.whatsapp.replace(/[^0-9]/g, "");
+  if (num.length === 8) num = "222" + num; // Mauritanian local number
   const msg = encodeURIComponent(lang === "ar" ? "السلام عليكم! تطابقنا على nkc-meetup.fun" : lang === "fr" ? "Salam ! On a matché sur nkc-meetup.fun" : "Salam! We matched on nkc-meetup.fun");
   return (
     <a href={`https://wa.me/${num}?text=${msg}`} target="_blank" rel="noopener" className={`bg-[#25D366] text-[#fff] font-bold ${big ? "px-6 py-3 text-lg" : "px-3 py-1.5 text-sm"}`}>
