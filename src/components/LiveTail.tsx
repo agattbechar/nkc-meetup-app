@@ -22,6 +22,21 @@ export function LiveTail({ rows = 10, seed = [] as Line[] }: { rows?: number; se
       names.current.set(id, n);
       return n;
     };
+    // backfill: last events from the tables, oldest first
+    (async () => {
+      const since = new Date(Date.now() - 864e5).toISOString();
+      const [{ data: ps }, { data: us }, { data: rs }] = await Promise.all([
+        sb().from("posts").select("kind,body,created_at,profiles(name)").gte("created_at", since).order("created_at", { ascending: false }).limit(8),
+        sb().from("profiles").select("name,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(6),
+        sb().from("rooms").select("topic,code,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(4),
+      ]);
+      const hist: Line[] = [
+        ...(ps ?? []).map((r) => ({ at: Date.parse(r.created_at), sym: ">", text: `[${r.kind}] ${(r.profiles as unknown as { name: string } | null)?.name ?? "someone"}: ${r.body.slice(0, 60)}`, cls: "opacity-60" })),
+        ...(us ?? []).map((r) => ({ at: Date.parse(r.created_at!), sym: "+", text: `${r.name} joined`, cls: "opacity-60" })),
+        ...(rs ?? []).map((r) => ({ at: Date.parse(r.created_at), sym: "◎", text: `opened: ${r.topic} /r/${r.code}`, cls: "opacity-60" })),
+      ].sort((a, b) => a.at - b.at);
+      setLines((l) => [...hist, ...l]);
+    })();
     let online = -1;
     const key = Math.random().toString(36).slice(2);
     const ch = sb()
@@ -48,7 +63,7 @@ export function LiveTail({ rows = 10, seed = [] as Line[] }: { rows?: number; se
       .on("broadcast", { event: "match" }, () => push("↔", "it's a match", "text-accent font-bold"))
       .on("presence", { event: "sync" }, () => {
         const n = Object.keys(ch.presenceState()).length;
-        if (n !== online) {
+        if (n > 0 && n !== online) {
           online = n;
           push("○", `${n} watching the log`, "text-stone-500");
         }
