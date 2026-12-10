@@ -23,7 +23,10 @@
 | **Realtime** | Live feed, "N builders here" counter, circle members, circle chat, circle list |
 | **Storage** | Profile photos in a public `avatars` bucket, uploads limited to your own folder by RLS, resized to 256px webp on the phone |
 | **Realtime Presence** | Live "N online" next to the builder count |
-| **Triggers** | Circle capacity enforced in Postgres, not just the UI |
+| **Triggers** | Circle capacity enforced in Postgres, not just the UI. Per-user write rate limits (posts 5/min, chat 20/min, circles 3/min) in a `before insert` trigger, so anonymous guests can't flood |
+| **Realtime Broadcast** | Matches are announced on a broadcast channel (no user data) |
+| **`/live`** | `tail -f realtime.log`: every Realtime event (Postgres changes, Presence, Broadcast) streamed live, also beside the QR on `/qr` |
+| **Events** | Big meetups reuse rooms (`kind = 'event'`, up to 1000 people) with live attendees and chat; the live one is pinned on every screen |
 
 ## Stack
 Next.js (App Router) · TypeScript · Tailwind · `@supabase/ssr` · Vercel
@@ -34,14 +37,4 @@ cp .env.example .env.local   # Supabase URL + publishable/anon key
 npm install
 npm run dev
 ```
-Schema: `supabase/migrations/`.
-
-## Run locally
-
-```bash
-npm install
-cp .env.example .env.local   # NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY
-npm run dev
-```
-
-Apply `supabase/migrations/0001…0005` to your Supabase project, and enable Anonymous + GitHub sign-in.
+Schema: `supabase/migrations/` (0001–0009). Enable Anonymous + GitHub sign-in.
