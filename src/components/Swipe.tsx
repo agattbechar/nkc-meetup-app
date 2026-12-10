@@ -1,5 +1,6 @@
 "use client";
 import { announceMatch } from "./LiveTail";
+import { Opener } from "./Opener";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sb, useApp } from "./App";
 import { t, tagLabel, TAGS, type Lang } from "@/lib/i18n";
@@ -15,6 +16,7 @@ export function Swipe({ initial }: { initial: Profile[] }) {
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [matches, setMatches] = useState<Match[]>([]);
   const [popup, setPopup] = useState<Match | null>(null);
+  const [openerText, setOpenerText] = useState("");
   const [dx, setDx] = useState(0);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
@@ -66,6 +68,7 @@ export function Swipe({ initial }: { initial: Profile[] }) {
       setMatches(ms);
       const hit = ms.find((m) => m.id === target.id);
       if (hit) {
+        setOpenerText("");
         setPopup(hit);
         announceMatch();
       }
@@ -189,8 +192,9 @@ export function Swipe({ initial }: { initial: Profile[] }) {
           <Avatar id={popup.id} name={popup.name} size={88} url={popup.avatar_url} />
           <div className="mt-5 text-4xl font-bold text-accent">{t(lang, "match")}</div>
           <div className="mt-2 text-xl">{popup.name}</div>
-          <div className="mt-6" onClick={(e) => e.stopPropagation()}>
-            <Wa lang={lang} m={popup} big />
+          <div className="mt-6 flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
+            <Opener targetId={popup.id} onText={setOpenerText} />
+            <Wa lang={lang} m={popup} big text={openerText} />
           </div>
         </div>
       )}
@@ -198,11 +202,11 @@ export function Swipe({ initial }: { initial: Profile[] }) {
   );
 }
 
-function Wa({ lang, m, big }: { lang: Lang; m: Match; big?: boolean }) {
+function Wa({ lang, m, big, text }: { lang: Lang; m: Match; big?: boolean; text?: string }) {
   if (!m.whatsapp) return <span className="text-xs opacity-70">{t(lang, "no_wa")}</span>;
   let num = m.whatsapp.replace(/[^0-9]/g, "");
   if (num.length === 8) num = "222" + num; // Mauritanian local number
-  const msg = encodeURIComponent(lang === "ar" ? "السلام عليكم! تطابقنا على nkc-meetup.fun" : lang === "fr" ? "Salam ! On a matché sur nkc-meetup.fun" : "Salam! We matched on nkc-meetup.fun");
+  const msg = encodeURIComponent(text || (lang === "ar" ? "السلام عليكم! تطابقنا على nkc-meetup.fun" : lang === "fr" ? "Salam ! On a matché sur nkc-meetup.fun" : "Salam! We matched on nkc-meetup.fun"));
   return (
     <a href={`https://wa.me/${num}?text=${msg}`} target="_blank" rel="noopener" className={`bg-[#25D366] text-[#fff] font-bold ${big ? "px-6 py-3 text-lg" : "px-3 py-1.5 text-sm"}`}>
       {t(lang, "chat_wa")}
