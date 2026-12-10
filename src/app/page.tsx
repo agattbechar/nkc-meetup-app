@@ -25,6 +25,17 @@ export default async function Home() {
       <section className="pt-5 pb-4 space-y-2.5">
         <h1 className="prompt text-[1.75rem] leading-tight font-bold">{t(lang, "title")}<span className="cursor" /></h1>
         <p className="text-stone-500">{t(lang, "sub")}</p>
+        <ol className="text-sm border border-stone-300 divide-y divide-stone-300">
+          {([["01", "how_post", "#feed"], ["02", "how_swipe", "/swipe"], ["03", "how_meet", "/rooms"]] as const).map(([n, k, href]) => (
+            <li key={n}>
+              <Link href={href} className="flex items-center gap-3 px-3 py-1.5 hover:bg-stone-100">
+                <span className="text-accent font-bold" dir="ltr">{n}</span>
+                <span className="grow">{t(lang, k)}</span>
+                <span className="text-stone-400" aria-hidden>{lang === "ar" ? "←" : "→"}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
         <LiveCount initial={count ?? 0} />
       </section>
       {(rooms ?? []).length > 0 && (
