@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Terminal look. Light = paper + ink, dark = near-black + calm green. */
+@theme inline {
+  --font-sans: var(--font-mono), var(--font-plex), ui-monospace, monospace;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-white: var(--surface);
+  --color-stone-50: var(--s50);
+  --color-stone-100: var(--s100);
+  --color-stone-200: var(--s200);
+  --color-stone-300: var(--s300);
+  --color-stone-400: var(--s400);
+  --color-stone-500: var(--s500);
+  --color-stone-600: var(--s600);
+  --color-stone-700: var(--s700);
+}
+
+:root {
+  --paper: #F7F6F2; --surface: #FFFFFF; --ink: #161816;
+  --accent: #1F6B4F; --accent-soft: #E4EFE8;
+  --s50: #F4F3EF; --s100: #ECEBE6; --s200: #E0DED8; --s300: #CFCCC4; --s400: #A19D94; --s500: #77736B; --s600: #55524C; --s700: #3A3834;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0E1110; --surface: #141816; --ink: #E6E8E3;
+    --accent: #5BBF8E; --accent-soft: #17271F;
+    --s50: #121513; --s100: #1A1E1C; --s200: #252A27; --s300: #333935; --s400: #5E655F; --s500: #858C86; --s600: #A3AAA4; --s700: #C4C9C4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0E1110; --surface: #141816; --ink: #E6E8E3;
+  --accent: #5BBF8E; --accent-soft: #17271F;
+  --s50: #121513; --s100: #1A1E1C; --s200: #252A27; --s300: #333935; --s400: #5E655F; --s500: #858C86; --s600: #A3AAA4; --s700: #C4C9C4;
+  color-scheme: dark;
+}
+
+html { background: var(--paper); }
+body { font-family: var(--font-mono), var(--font-plex), ui-monospace, monospace; -webkit-tap-highlight-color: transparent; font-size: 15px; }
+[dir="rtl"] body, [dir="rtl"] input, [dir="rtl"] textarea, [dir="rtl"] select, [dir="rtl"] button { font-family: var(--font-plex), var(--font-mono), sans-serif; }
+
+@layer components {
+  .input { @apply w-full border border-stone-300 bg-white px-3 py-2.5 text-base text-ink outline-none focus:border-accent placeholder:text-stone-400; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 border border-accent bg-accent px-4 py-2.5 font-bold text-paper active:opacity-90 disabled:opacity-40; }
+  .btn-ghost { @apply px-4 py-2.5 font-semibold text-stone-600; }
+  .chip { @apply border border-stone-300 bg-white px-2.5 py-1 text-sm text-stone-700; }
+  .chip-on { @apply border-accent bg-accent text-paper; }
+  .card { @apply bg-white border border-stone-200; }
+  .prompt::before { content: "> "; color: var(--accent); }
+  .cursor { display: inline-block; width: .55em; height: 1em; background: var(--accent); vertical-align: -0.12em; margin-inline-start: .1em; animation: blink 1.1s steps(1) infinite; }
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes pop { 0% { background: var(--accent-soft); } 100% { background: var(--surface); } }
