@@ -109,7 +109,7 @@ export function Swipe({ initial }: { initial: Profile[] }) {
               <Avatar id={p.id} name={p.name} size={96} url={p.avatar_url} />
               <h2 className="mt-5 text-3xl font-bold">{p.name}</h2>
               {isTop && <a href={`/u/${p.id}`} onPointerDown={(e) => e.stopPropagation()} className="text-sm text-accent font-semibold">{t(lang, "view_profile")}</a>}
-              <p className="mt-3 text-lg text-stone-700 grow" dir="auto">{p.brief || "…"}</p>
+              {p.brief ? <p className="mt-3 text-lg text-stone-700 grow" dir="auto">{p.brief}</p> : <p className="mt-3 text-sm text-stone-500 grow">{t(lang, "no_brief")}</p>}
               <div className="flex flex-wrap gap-1.5">
                 {p.tags.map((tg) => (
                   <span key={tg} className="chip">{tagLabel(lang, tg)}</span>
