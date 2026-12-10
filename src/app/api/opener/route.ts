@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 
-// AI icebreaker: one short opener for two builders. Key is server-only (ANTHROPIC_API_KEY).
+// AI icebreaker: one short opener for two builders. Any OpenAI-compatible endpoint (e.g. Qwen),
+// server-only env: LLM_BASE_URL (…/v1), LLM_API_KEY, LLM_MODEL.
 // Always answers: canned fallback on missing key, timeout (3s), rate limit or any error.
 
 const FALLBACK: Record<string, string[]> = {
@@ -25,8 +26,10 @@ export async function POST(req: Request) {
   if (h.length >= 5) return canned();
   hits.set(user.id, [...h, now]);
 
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return canned();
+  const key = process.env.LLM_API_KEY;
+  const base = process.env.LLM_BASE_URL?.replace(/\/+$/, "");
+  const model = process.env.LLM_MODEL;
+  if (!key || !base || !model) return canned();
 
   const { data: ps } = await supabase.from("profiles").select("id,name,brief,tags").in("id", [user.id, targetId]);
   const me = ps?.find((p) => p.id === user.id);
@@ -40,15 +43,15 @@ Them: ${them.name}. Brief: ${them.brief || "-"}. Interests: ${(them.tags ?? []).
 Write ONE warm, specific WhatsApp opener from me to them, in ${language}, under 25 words, starting with "Salam". Reference something we share or something in their brief. Suggest meeting over attaya only if natural. Output only the message.`;
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const r = await fetch(`${base}/chat/completions`, {
       method: "POST",
-      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: process.env.OPENER_MODEL || "claude-haiku-5-5", max_tokens: 120, messages: [{ role: "user", content: prompt }] }),
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ model, max_tokens: 120, temperature: 0.8, messages: [{ role: "user", content: prompt }] }),
       signal: AbortSignal.timeout(3000),
     });
     if (!r.ok) return canned();
-    const j = (await r.json()) as { content?: { type: string; text?: string }[] };
-    const text = j.content?.find((c) => c.type === "text")?.text?.trim().replace(/^"|"$/g, "");
+    const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+    const text = j.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/g, "").trim().replace(/^"|"$/g, "");
     if (!text) return canned();
     return Response.json({ text: text.slice(0, 300), ai: true });
   } catch {
