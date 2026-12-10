@@ -18,6 +18,8 @@ export function HostRoom() {
   const [size, setSize] = useState(6);
   const [women, setWomen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const isEvent = size === 500;
 
   if (!open)
     return (
@@ -33,10 +35,13 @@ export function HostRoom() {
     setBusy(true);
     const { data, error } = await sb()
       .from("rooms")
-      .insert({ topic: topic.trim(), spot, time_label: time, max_size: size, women_only: women, host_id: me.id })
+      .insert({ topic: topic.trim(), spot, time_label: time, max_size: size, women_only: women, host_id: me.id, kind: isEvent ? "event" : "circle" })
       .select("id,code")
       .single();
-    if (error || !data) return setBusy(false);
+    if (error || !data) {
+      setErr(error?.message.includes("slow_down") ? t(lang, "slow_down") : error?.message ?? "error");
+      return setBusy(false);
+    }
     await sb().from("room_members").insert({ room_id: data.id, user_id: me.id });
     router.push(`/r/${data.code}`);
   }
@@ -62,11 +67,13 @@ export function HostRoom() {
         {[3, 4, 6, 8].map((n) => (
           <button type="button" key={n} onClick={() => setSize(n)} className={`chip ${size === n ? "chip-on" : ""}`} dir="ltr">≤ {n}</button>
         ))}
+        <button type="button" onClick={() => setSize(500)} className={`chip ${isEvent ? "chip-on" : ""}`}>{t(lang, "events")}</button>
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={women} onChange={(e) => setWomen(e.target.checked)} className="h-4 w-4 accent-[#1F5D4C]" />
         {t(lang, "women_only")}
       </label>
+      {err && <p className="text-sm text-[#B4442F]">{err}</p>}
       <div className="flex gap-2">
         <button disabled={busy || !topic.trim()} className="btn flex-1">{t(lang, "create")}</button>
         <button type="button" onClick={() => setOpen(false)} className="btn-ghost">{t(lang, "cancel")}</button>
