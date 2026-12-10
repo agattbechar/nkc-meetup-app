@@ -18,7 +18,10 @@ export default async function Page() {
   return (
     <div className="pt-6 space-y-4">
       <RoomsLive />
-      <h1 className="text-2xl font-bold">{t(lang, "rooms")}</h1>
+      <div>
+        <h1 className="text-2xl font-bold">{t(lang, "rooms")}</h1>
+        <p className="text-sm text-stone-500 mt-1">{t(lang, "rooms_sub")}</p>
+      </div>
       <HostRoom />
       <CodeJump />
       {(rooms ?? []).length === 0 && <p className="text-center text-stone-500 py-6">{t(lang, "no_rooms")}</p>}
