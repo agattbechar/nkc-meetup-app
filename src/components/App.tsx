@@ -49,7 +49,7 @@ export function AppProvider({ lang, children }: { lang: Lang; children: React.Re
       // fresh GitHub / email account: create the profile from what the provider gave us
       const md = (user.user_metadata ?? {}) as Record<string, string>;
       const name = (md.full_name || md.name || md.user_name || user.email?.split("@")[0] || "Builder").slice(0, 40);
-      const { data: created } = await sb().from("profiles").upsert({ id: user.id, name }).select().single();
+      const { data: created } = await sb().from("profiles").upsert({ id: user.id, name, github: md.user_name && /^[A-Za-z0-9-]{1,39}$/.test(md.user_name) ? md.user_name : null }).select().single();
       if (created) setMe(created);
     })();
   }, []);

@@ -12,6 +12,9 @@ export function MePage() {
   const [name, setName] = useState("");
   const [brief, setBrief] = useState("");
   const [tags, setTags] = useState<string[]>([]);
+  const [gh, setGh] = useState("");
+  const [bad, alertBad] = useState("");
+  const [pemail, setPemail] = useState("");
   const [wa, setWa] = useState("");
   const [saved, setSaved] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -48,6 +51,8 @@ export function MePage() {
     setName(me.name);
     setBrief(me.brief);
     setTags(me.tags);
+    setGh(me.github ?? "");
+    setPemail(me.public_email ?? "");
     sb().from("contacts").select("whatsapp").eq("user_id", me.id).maybeSingle().then(({ data }) => setWa(data?.whatsapp ?? ""));
   }, [me]);
 
@@ -66,11 +71,13 @@ export function MePage() {
     );
 
   async function save(e: React.FormEvent) {
+    alertBad("");
     e.preventDefault();
-    const { data } = await sb().from("profiles").update({ name: name.trim(), brief: brief.trim(), tags }).eq("id", me!.id).select().single();
+    const { data, error } = await sb().from("profiles").update({ name: name.trim(), brief: brief.trim(), tags, github: gh.trim().replace(/^@|^https?:\/\/github\.com\//, "").replace(/\/$/, "") || null, public_email: pemail.trim() || null }).eq("id", me!.id).select().single();
     const num = wa.replace(/[^0-9+]/g, "");
     if (num.length >= 6) await sb().from("contacts").upsert({ user_id: me!.id, whatsapp: num });
     else await sb().from("contacts").delete().eq("user_id", me!.id);
+    if (error) return alertBad(error.message.includes("check") ? "GitHub / email?" : error.message);
     if (data) setMe(data);
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
@@ -114,9 +121,18 @@ export function MePage() {
             ))}
           </div>
         </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block text-sm text-stone-600">GitHub
+            <input dir="ltr" value={gh} onChange={(e) => setGh(e.target.value)} placeholder="username" className="input mt-1" />
+          </label>
+          <label className="block text-sm text-stone-600">{t(lang, "public_email")}
+            <input type="email" dir="ltr" value={pemail} onChange={(e) => setPemail(e.target.value)} placeholder="you@…" className="input mt-1" />
+          </label>
+        </div>
         <label className="block text-sm text-stone-600">{t(lang, "whatsapp")}
           <input inputMode="tel" dir="ltr" value={wa} onChange={(e) => setWa(e.target.value)} placeholder="+222 …" className="input mt-1" />
         </label>
+        {bad && <p className="text-sm text-[#B4442F]">{bad}</p>}
         <button className="btn w-full">{saved ? "✓" : t(lang, "save")}</button>
       </form>
       {!user?.is_anonymous && (
