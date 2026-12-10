@@ -1,3 +1,4 @@
+import { ProfileOpener } from "@/components/Opener";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/lang";
@@ -38,6 +39,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
       )}
       <FollowButton id={p.id} />
+      <ProfileOpener targetId={p.id} wa={p.public_whatsapp} />
       <ul className="space-y-2.5">
         {(posts ?? []).map((x) => (
           <li key={x.id} className="card p-3.5">

@@ -28,3 +28,19 @@ export function Opener({ targetId, onText }: { targetId: string; onText: (s: str
     </div>
   );
 }
+
+// On a public profile: opener + direct WhatsApp with it prefilled (only if they opted in to a public number).
+export function ProfileOpener({ targetId, wa }: { targetId: string; wa?: string | null }) {
+  const { me } = useApp();
+  const [text, setText] = useState("");
+  if (me?.id === targetId) return null;
+  const num = wa?.replace(/[^0-9]/g, "").replace(/^(\d{8})$/, "222$1");
+  return (
+    <div className="space-y-2">
+      <Opener targetId={targetId} onText={setText} />
+      {num && text && (
+        <a href={`https://wa.me/${num}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener" className="inline-block bg-[#25D366] text-[#fff] font-bold px-3 py-1.5 text-sm">WhatsApp →</a>
+      )}
+    </div>
+  );
+}
