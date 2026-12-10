@@ -27,7 +27,7 @@ export function Feed({ initial }: { initial: Post[] }) {
       .channel("feed")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, async ({ new: p }) => {
         const post = p as Post;
-        const { data } = await sb().from("profiles").select("name,emoji,avatar_url").eq("id", post.author_id).single();
+        const { data } = await sb().from("profiles").select("name,emoji,avatar_url,github").eq("id", post.author_id).single();
         setPosts((xs) => (xs.some((x) => x.id === post.id) ? xs : [{ ...post, profiles: data }, ...xs]));
         setFresh(post.id);
       })
@@ -83,7 +83,7 @@ export function Feed({ initial }: { initial: Post[] }) {
         {posts.map((p) => (
           <li key={p.id} className={`card p-3.5 ${fresh === p.id ? "animate-[pop_1.2s_ease-out]" : ""}`}>
             <div className="flex items-center gap-2 text-sm">
-              <Avatar id={p.author_id} name={p.profiles?.name ?? ""} size={30} url={p.profiles?.avatar_url} />
+              <Avatar id={p.author_id} name={p.profiles?.name ?? ""} size={30} url={p.profiles?.avatar_url} github={p.profiles?.github} />
               <a href={`/u/${p.author_id}`} className="font-semibold hover:underline">{p.profiles?.name ?? "—"}</a>
               <span className={`text-xs font-bold ${KIND_STYLE[p.kind] ?? KIND_STYLE.note}`}>[{t(lang, `kind_${p.kind}` as Key)}]</span>
               <span className="ms-auto text-xs text-stone-400">{ago(lang, p.created_at)}</span>

@@ -12,7 +12,7 @@ export default async function Home() {
   const supabase = await createClient();
   const [{ count }, { data: posts }, { data: rooms }, { data: ev }] = await Promise.all([
     supabase.from("profiles").select("*", { count: "exact", head: true }),
-    supabase.from("posts").select("id,author_id,body,kind,created_at,profiles(name,emoji,avatar_url)").order("created_at", { ascending: false }).limit(40),
+    supabase.from("posts").select("id,author_id,body,kind,created_at,profiles(name,emoji,avatar_url,github)").order("created_at", { ascending: false }).limit(40),
     supabase
       .from("rooms")
       .select("code,topic,spot,time_label,max_size,room_members(count)")

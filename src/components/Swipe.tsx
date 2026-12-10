@@ -113,7 +113,7 @@ export function Swipe({ initial }: { initial: Profile[] }) {
               }
               className="absolute inset-0 card p-6 flex flex-col touch-none cursor-grab"
             >
-              <Avatar id={p.id} name={p.name} size={96} url={p.avatar_url} />
+              <Avatar id={p.id} name={p.name} size={96} url={p.avatar_url} github={p.github} />
               <h2 className="mt-5 text-3xl font-bold">{p.name}</h2>
               {isTop && <a href={`/u/${p.id}`} onPointerDown={(e) => e.stopPropagation()} className="text-sm text-accent font-semibold">{t(lang, "view_profile")}</a>}
               {p.brief ? <p className="mt-3 text-lg text-stone-700 grow" dir="auto">{p.brief}</p> : <p className="mt-3 text-sm text-stone-500 grow">{t(lang, "no_brief")}</p>}
@@ -176,7 +176,7 @@ export function Swipe({ initial }: { initial: Profile[] }) {
           {all.filter((p) => !tag || p.tags.includes(tag)).map((p) => (
             <li key={p.id}>
               <a href={`/u/${p.id}`} className="card p-3 flex items-center gap-3">
-                <Avatar id={p.id} name={p.name} size={36} url={p.avatar_url} />
+                <Avatar id={p.id} name={p.name} size={36} url={p.avatar_url} github={p.github} />
                 <div className="min-w-0">
                   <div className="font-semibold">{p.name}</div>
                   {p.brief && <div className="text-sm text-stone-500 truncate" dir="auto">{p.brief}</div>}

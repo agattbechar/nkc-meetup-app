@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <div className="pt-6 space-y-5">
       <div className="flex items-start gap-4">
-        <Avatar id={p.id} name={p.name} size={72} url={p.avatar_url} />
+        <Avatar id={p.id} name={p.name} size={112} url={p.avatar_url} github={p.github} />
         <div className="grow min-w-0">
           <h1 className="text-2xl font-bold">{p.name}</h1>
           <div className="mt-1 flex gap-4 text-sm text-stone-600">

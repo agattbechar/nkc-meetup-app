@@ -89,7 +89,7 @@ export function MePage() {
     <div className="pt-6 space-y-5">
       <div className="flex items-center gap-4">
         <label className="relative cursor-pointer">
-          <Avatar id={me.id} name={me.name} size={64} url={me.avatar_url} />
+          <Avatar id={me.id} name={me.name} size={64} url={me.avatar_url} github={me.github} />
           <span className="absolute -bottom-1 -end-1 bg-ink text-paper text-[10px] px-1">{uploading ? "…" : "📷"}</span>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>

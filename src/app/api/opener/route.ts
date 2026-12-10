@@ -47,7 +47,7 @@ Write ONE warm, specific WhatsApp opener from me to them, in ${language}, under 
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({ model, max_tokens: 120, temperature: 0.8, messages: [{ role: "user", content: prompt }] }),
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(7000),
     });
     if (!r.ok) return canned();
     const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
