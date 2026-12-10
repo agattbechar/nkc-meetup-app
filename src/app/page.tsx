@@ -10,7 +10,7 @@ import type { Post } from "@/lib/types";
 export default async function Home() {
   const lang = await getLang();
   const supabase = await createClient();
-  const [{ count }, { data: posts }, { data: rooms }] = await Promise.all([
+  const [{ count }, { data: posts }, { data: rooms }, { data: ev }] = await Promise.all([
     supabase.from("profiles").select("*", { count: "exact", head: true }),
     supabase.from("posts").select("id,author_id,body,kind,created_at,profiles(name,emoji,avatar_url)").order("created_at", { ascending: false }).limit(40),
     supabase
@@ -20,6 +20,14 @@ export default async function Home() {
       .gte("created_at", new Date(Date.now() - 864e5).toISOString())
       .order("created_at", { ascending: false })
       .limit(5),
+    supabase
+      .from("rooms")
+      .select("code,topic,spot,time_label,room_members(count)")
+      .eq("kind", "event")
+      .gte("created_at", new Date(Date.now() - 864e5).toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
   return (
     <>
@@ -38,6 +46,17 @@ export default async function Home() {
           ))}
         </ol>
         <LiveCount initial={count ?? 0} />
+        {ev && (
+          <Link href={`/r/${ev.code}`} className="card border-accent p-3 flex items-center gap-3">
+            <span className="h-2.5 w-2.5 rounded-full bg-accent animate-pulse shrink-0" />
+            <div className="grow min-w-0">
+              <div className="text-xs text-accent font-semibold">{t(lang, "event")}</div>
+              <div className="font-bold truncate" dir="auto">{ev.topic}</div>
+              <div className="text-xs text-stone-500">{ev.spot} · {ev.time_label} · <span dir="ltr">{(ev.room_members as unknown as { count: number }[])[0]?.count ?? 0}</span> {t(lang, "here")}</div>
+            </div>
+            <span className="btn shrink-0">{t(lang, "join")}</span>
+          </Link>
+        )}
       </section>
       {(rooms ?? []).length > 0 && (
         <section className="pb-4">
