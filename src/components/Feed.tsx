@@ -50,7 +50,7 @@ export function Feed({ initial }: { initial: Post[] }) {
     setErr("");
     const { data, error } = await sb().from("posts").insert({ body: text, kind, author_id: me.id }).select().single();
     setBusy(false);
-    if (error) return setErr(error.message);
+    if (error) return setErr(error.message.includes("slow_down") ? t(lang, "slow_down") : error.message);
     setBody("");
     setPosts((xs) => (xs.some((x) => x.id === data.id) ? xs : [{ ...data, profiles: { name: me.name, emoji: me.emoji, avatar_url: me.avatar_url } }, ...xs]));
   }
