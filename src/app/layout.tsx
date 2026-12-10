@@ -1,3 +1,4 @@
+import { EventBar } from "@/components/EventBar";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="min-h-dvh bg-paper text-ink">
         <AppProvider lang={lang}>
+          <EventBar lang={lang} />
           <TopBar />
           <main className="mx-auto max-w-md px-4 pb-24">{children}</main>
           <BottomNav />

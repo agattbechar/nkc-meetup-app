@@ -16,6 +16,7 @@ export default async function Home() {
     supabase
       .from("rooms")
       .select("code,topic,spot,time_label,max_size,room_members(count)")
+      .eq("kind", "circle")
       .gte("created_at", new Date(Date.now() - 864e5).toISOString())
       .order("created_at", { ascending: false })
       .limit(5),

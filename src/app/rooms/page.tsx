@@ -11,10 +11,12 @@ export default async function Page() {
   const supabase = await createClient();
   const { data: rooms } = await supabase
     .from("rooms")
-    .select("id,code,topic,spot,time_label,max_size,women_only,created_at,room_members(count)")
+    .select("id,code,kind,topic,spot,time_label,max_size,women_only,created_at,room_members(count)")
     .gte("created_at", new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString())
     .order("created_at", { ascending: false })
     .limit(50);
+  const events = (rooms ?? []).filter((r) => r.kind === "event");
+  const circles = (rooms ?? []).filter((r) => r.kind !== "event");
   return (
     <div className="pt-6 space-y-4">
       <RoomsLive />
@@ -22,11 +24,26 @@ export default async function Page() {
         <h1 className="text-2xl font-bold">{t(lang, "rooms")}</h1>
         <p className="text-sm text-stone-500 mt-1">{t(lang, "rooms_sub")}</p>
       </div>
+      {events.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-bold prompt">{t(lang, "events")}</h2>
+          {events.map((e) => (
+            <Link key={e.id} href={`/r/${e.code}`} className="card p-4 flex items-center gap-3 border-accent">
+              <span className="h-2.5 w-2.5 rounded-full bg-accent animate-pulse shrink-0" />
+              <div className="grow min-w-0">
+                <div className="font-bold text-lg truncate" dir="auto">{e.topic}</div>
+                <div className="text-sm text-stone-500">{e.spot} · {e.time_label}</div>
+              </div>
+              <div className="text-xl font-bold text-accent" dir="ltr">{(e.room_members as unknown as { count: number }[])[0]?.count ?? 0}</div>
+            </Link>
+          ))}
+        </section>
+      )}
       <HostRoom />
       <CodeJump />
-      {(rooms ?? []).length === 0 && <p className="text-center text-stone-500 py-6">{t(lang, "no_rooms")}</p>}
+      {circles.length === 0 && <p className="text-center text-stone-500 py-6">{t(lang, "no_rooms")}</p>}
       <ul className="space-y-2.5">
-        {(rooms ?? []).map((r) => {
+        {circles.map((r) => {
           const n = (r.room_members as unknown as { count: number }[])[0]?.count ?? 0;
           return (
             <li key={r.id}>

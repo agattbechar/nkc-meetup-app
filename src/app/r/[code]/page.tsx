@@ -12,7 +12,7 @@ async function load(code: string) {
   const supabase = await createClient();
   return supabase
     .from("rooms")
-    .select("id,code,host_id,topic,spot,time_label,max_size,women_only,room_members(user_id,profiles(name,brief,avatar_url))")
+    .select("id,code,kind,host_id,topic,spot,time_label,max_size,women_only,room_members(user_id,profiles(name,brief,avatar_url))")
     .eq("code", code.toUpperCase())
     .maybeSingle();
 }
@@ -31,7 +31,7 @@ export default async function Page({ params }: P) {
   return (
     <div className="pt-6 space-y-5">
       <div>
-        <div className="text-sm font-semibold text-accent">{t(lang, "rooms")}</div>
+        <div className="text-sm font-semibold text-accent">{t(lang, r.kind === "event" ? "event" : "rooms")}</div>
         <h1 className="text-3xl font-bold mt-1" dir="auto">{r.topic}</h1>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-stone-600">
           <span className="inline-flex items-center gap-1"><MapPin size={16} />{spotLabel(lang, r.spot)}</span>
