@@ -14,6 +14,7 @@ export function MePage() {
   const [tags, setTags] = useState<string[]>([]);
   const [gh, setGh] = useState("");
   const [bad, alertBad] = useState("");
+  const [pubWa, setPubWa] = useState(false);
   const [pemail, setPemail] = useState("");
   const [wa, setWa] = useState("");
   const [saved, setSaved] = useState(false);
@@ -52,6 +53,7 @@ export function MePage() {
     setBrief(me.brief);
     setTags(me.tags);
     setGh(me.github ?? "");
+    setPubWa(!!me.public_whatsapp);
     setPemail(me.public_email ?? "");
     sb().from("contacts").select("whatsapp").eq("user_id", me.id).maybeSingle().then(({ data }) => setWa(data?.whatsapp ?? ""));
   }, [me]);
@@ -73,8 +75,8 @@ export function MePage() {
   async function save(e: React.FormEvent) {
     alertBad("");
     e.preventDefault();
-    const { data, error } = await sb().from("profiles").update({ name: name.trim(), brief: brief.trim(), tags, github: gh.trim().replace(/^@|^https?:\/\/github\.com\//, "").replace(/\/$/, "") || null, public_email: pemail.trim() || null }).eq("id", me!.id).select().single();
     const num = wa.replace(/[^0-9+]/g, "");
+    const { data, error } = await sb().from("profiles").update({ public_whatsapp: pubWa && num.length >= 6 ? num : null, name: name.trim(), brief: brief.trim(), tags, github: gh.trim().replace(/^@|^https?:\/\/github\.com\//, "").replace(/\/$/, "") || null, public_email: pemail.trim() || null }).eq("id", me!.id).select().single();
     if (num.length >= 6) await sb().from("contacts").upsert({ user_id: me!.id, whatsapp: num });
     else await sb().from("contacts").delete().eq("user_id", me!.id);
     if (error) return alertBad(error.message.includes("check") ? "GitHub / email?" : error.message);
@@ -131,6 +133,10 @@ export function MePage() {
         </div>
         <label className="block text-sm text-stone-600">{t(lang, "whatsapp")}
           <input inputMode="tel" dir="ltr" value={wa} onChange={(e) => setWa(e.target.value)} placeholder="+222 …" className="input mt-1" />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-stone-600">
+          <input type="checkbox" checked={pubWa} onChange={(e) => setPubWa(e.target.checked)} className="h-4 w-4 accent-[#1F5D4C]" />
+          {t(lang, "wa_public")}
         </label>
         {bad && <p className="text-sm text-[#B4442F]">{bad}</p>}
         <button className="btn w-full">{saved ? "✓" : t(lang, "save")}</button>

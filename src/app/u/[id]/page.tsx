@@ -10,7 +10,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const lang = await getLang();
   const supabase = await createClient();
   const [{ data: p }, { data: posts }, { count: followers }, { count: following }] = await Promise.all([
-    supabase.from("profiles").select("id,name,brief,tags,avatar_url,github,public_email").eq("id", id).maybeSingle(),
+    supabase.from("profiles").select("id,name,brief,tags,avatar_url,github,public_email,public_whatsapp").eq("id", id).maybeSingle(),
     supabase.from("posts").select("id,body,kind,created_at").eq("author_id", id).order("created_at", { ascending: false }).limit(20),
     supabase.from("follows").select("*", { count: "exact", head: true }).eq("followee_id", id),
     supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", id),
@@ -30,9 +30,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </div>
       {p.brief && <p className="text-lg" dir="auto">{p.brief}</p>}
       <div className="flex flex-wrap gap-1.5">{p.tags.map((tg: string) => <span key={tg} className="chip">{tagLabel(lang, tg)}</span>)}</div>
-      {(p.github || p.public_email) && (
+      {(p.github || p.public_email || p.public_whatsapp) && (
         <div className="flex flex-wrap gap-2 text-sm" dir="ltr">
           {p.github && <a href={`https://github.com/${p.github}`} target="_blank" rel="noopener" className="chip">github.com/{p.github}</a>}
+          {p.public_whatsapp && <a href={`https://wa.me/${p.public_whatsapp.replace(/[^0-9]/g, "").replace(/^(\d{8})$/, "222$1")}`} target="_blank" rel="noopener" className="chip bg-[#25D366] text-[#fff] border-[#25D366]">WhatsApp</a>}
           {p.public_email && <a href={`mailto:${p.public_email}`} className="chip">{p.public_email}</a>}
         </div>
       )}
